@@ -54,7 +54,8 @@ export class HomePage extends BasePage {
             .getByRole('link')
             .filter({ has: page.getByRole('heading', { level: 3 }) });
         this.eventCardTitles = this.eventCards.getByRole('heading', { level: 3 });
-        this.eventCardDates = this.eventCards.getByText(/^\d{2}\.\d{2}\.\d{4}$/);
+        // The date shares its element with a calendar icon glyph, so the pattern is not anchored.
+        this.eventCardDates = this.eventCards.getByText(/\d{2}\.\d{2}\.\d{4}/);
         // Location line: the innermost div of a card that holds the "Location" icon.
         this.eventCardCountries = this.eventCards
             .locator('div')
