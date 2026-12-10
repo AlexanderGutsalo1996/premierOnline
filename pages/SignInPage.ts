@@ -31,7 +31,7 @@ export class SignInPage extends BasePage {
         this.forgotPasswordLink = this.signInForm.getByRole('link', { name: 'Forgot your password?', exact: true });
         this.createAccountLink = this.signInForm.getByRole('link', { name: 'Create Account', exact: true });
         this.registerAsGuestLink = this.signInForm.getByRole('link', { name: 'Register as a Guest', exact: true });
-        this.loginErrorMessage = page.getByText('Sorry, you were not recognized', { exact: false });
+        this.loginErrorMessage = page.getByText('Invalid email or password.', { exact: true });
     }
 
     async openSignInPage() {
