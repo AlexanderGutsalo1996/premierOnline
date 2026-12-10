@@ -19,15 +19,16 @@ export class RegisterPage extends BasePage {
     constructor(page: Page) {
         super(page);
 
-        this.registrationForm = page.locator(
-            'form[action$="/create_profile.php"]'
-        );
+        // The Next.js form has no create_profile.php action or field ids: located by placeholders.
+        this.registrationForm = page.locator('form').filter({
+            has: page.getByRole('button', { name: this.expectedButtonText, exact: true })
+        });
 
-        this.emailInput = this.registrationForm.locator('#email');
-        this.firstNameInput = this.registrationForm.locator('#first_name');
-        this.lastNameInput = this.registrationForm.locator('#last_name');
-        this.passwordInput = this.registrationForm.locator('#password');
-        this.repeatPasswordInput = this.registrationForm.locator('#password_repeat');
+        this.emailInput = this.registrationForm.getByPlaceholder('Email: we send your confirmations and receipts here.');
+        this.firstNameInput = this.registrationForm.getByPlaceholder('First Name', { exact: true });
+        this.lastNameInput = this.registrationForm.getByPlaceholder('Last Name', { exact: true });
+        this.passwordInput = this.registrationForm.getByPlaceholder('Password (8 characters alphanumeric)');
+        this.repeatPasswordInput = this.registrationForm.getByPlaceholder('Repeat Password', { exact: true });
 
         this.continueButton = this.registrationForm.getByRole('button', {
             name: this.expectedButtonText,

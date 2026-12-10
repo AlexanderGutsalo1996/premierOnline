@@ -1,6 +1,5 @@
 import { Page, Locator } from '@playwright/test';
 import { BasePage } from './BasePage';
-import { siteUrl } from '../config/env';
 
 export interface SignInData {
     email: string;
@@ -21,11 +20,14 @@ export class SignInPage extends BasePage {
     constructor(page: Page) {
         super(page);
 
-        this.signInForm = page.locator('form[action$="/login.php"]');
-        this.emailInput = this.signInForm.locator('#login_name');
-        this.passwordInput = this.signInForm.locator('#password');
+        // The Next.js form has no login.php action or field ids: located by placeholders and roles.
+        this.signInForm = page.locator('form').filter({
+            has: page.getByPlaceholder('Email address', { exact: true })
+        });
+        this.emailInput = this.signInForm.getByPlaceholder('Email address', { exact: true });
+        this.passwordInput = this.signInForm.getByPlaceholder('Password', { exact: true });
         this.signInButton = this.signInForm.getByRole('button', { name: 'Sign in', exact: true });
-        this.togglePassword = this.signInForm.locator('#togglePassword');
+        this.togglePassword = this.signInForm.getByRole('button', { name: /^(Show|Hide) password$/ });
         this.forgotPasswordLink = this.signInForm.getByRole('link', { name: 'Forgot your password?', exact: true });
         this.createAccountLink = this.signInForm.getByRole('link', { name: 'Create Account', exact: true });
         this.registerAsGuestLink = this.signInForm.getByRole('link', { name: 'Register as a Guest', exact: true });
@@ -38,7 +40,6 @@ export class SignInPage extends BasePage {
 
     async checkSignInForm() {
         await this.expectVisible(this.signInForm);
-        await this.expectAttribute(this.signInForm, 'method', 'post');
 
         for (const field of [this.emailInput, this.passwordInput]) {
             await this.expectVisible(field);
@@ -46,12 +47,7 @@ export class SignInPage extends BasePage {
             await this.expectValue(field, '');
         }
 
-        await this.expectAttribute(this.emailInput, 'type', 'text');
-        await this.expectAttribute(this.emailInput, 'name', 'login_name');
-        await this.expectAttribute(this.emailInput, 'placeholder', 'Email address');
         await this.expectAttribute(this.passwordInput, 'type', 'password');
-        await this.expectAttribute(this.passwordInput, 'name', 'password');
-        await this.expectAttribute(this.passwordInput, 'placeholder', 'Password');
         await this.expectVisible(this.signInButton);
         await this.expectEnabled(this.signInButton);
         await this.expectText(this.signInButton, 'Sign in');
@@ -86,11 +82,11 @@ export class SignInPage extends BasePage {
 
     async checkSignInLinks() {
         await this.expectVisible(this.forgotPasswordLink);
-        await this.expectAttribute(this.forgotPasswordLink, 'href', siteUrl('/action/forgot_password'));
+        await this.expectAttribute(this.forgotPasswordLink, 'href', '/action/forgot-password');
         await this.expectVisible(this.createAccountLink);
-        await this.expectAttribute(this.createAccountLink, 'href', siteUrl('/action/register'));
+        await this.expectAttribute(this.createAccountLink, 'href', '/action/register');
         await this.expectVisible(this.registerAsGuestLink);
-        await this.expectAttribute(this.registerAsGuestLink, 'href', siteUrl('/guest_add_create.php'));
+        await this.expectAttribute(this.registerAsGuestLink, 'href', '/guest-add-create');
     }
 
     async openForgotPasswordPage() {
