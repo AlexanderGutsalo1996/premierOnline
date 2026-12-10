@@ -1,5 +1,4 @@
 import { test, expect } from '../fixtures/evidence';
-import { siteUrl } from '../config/env';
  
 test.describe('Test Home Page', () => {
   test.beforeEach(async ({ page }) => {
@@ -13,49 +12,51 @@ test.describe('Test Home Page', () => {
     );
   });
  
+  // The site moved to Next.js on 2026-12-09: header elements are located by ARIA roles,
+  // and links carry relative hrefs.
   test('check the header', async ({ page }) => {
-    const header = page.locator('.uk-logo');
+    const header = page.getByRole('banner').getByRole('link', { name: 'Premier Online', exact: true });
     await expect(header).toBeVisible();
-    await expect(header).toHaveClass(/uk-logo/);
-    await expect(header).toHaveAttribute('href', siteUrl());
- 
-    const logo = header.locator('img');
-    await expect(logo).toHaveAttribute('src', siteUrl('/assets/img/logo.svg'));
-    // NOTE: "Premiere" vs the site name "Premier" - confirm which is intended
-    await expect(logo).toHaveAttribute('alt', 'Premiere Online');
+    await expect(header).toHaveAttribute('href', '/');
+
+    const logo = header.getByRole('img');
+    await expect(logo).toHaveAttribute('src', /logo\.svg/);
+    await expect(logo).toHaveAttribute('alt', 'Premier Online');
   });
- 
+
   test('check the search functionality', async ({ page }) => {
-    const searchInput = page.locator('#search');
+    const searchInput = page.getByRole('banner').getByPlaceholder('Search by Event Name or Organiser');
     await expect(searchInput).toBeVisible();
-    await expect(searchInput).toHaveAttribute('placeholder', 'Search by Event Name or Organiser');
-    await expect(searchInput).toHaveAttribute('type', 'search');
+    await expect(searchInput).toBeEditable();
   });
- 
+
   test('check the Sign Up button', async ({ page }) => {
-    const signUpButton = page.locator('.uk-button-secondary').first();
+    const signUpButton = page.getByRole('banner').getByRole('link', { name: 'Sign in', exact: true });
     await expect(signUpButton).toBeVisible();
     await expect(signUpButton).toBeEnabled();
-    await expect(signUpButton).toHaveClass(/uk-button-secondary/);
+    await expect(signUpButton).toHaveAttribute('href', '/action/dologin');
     await expect(signUpButton).toHaveText(/Sign in|Sign up/);
   });
- 
+
   test('check the Create Account button', async ({ page }) => {
-    const createAccountButton = page.locator('.uk-sticky .uk-button-primary').first();
+    const createAccountButton = page.getByRole('banner').getByRole('link', { name: 'Create Account', exact: true });
     await expect(createAccountButton).toBeVisible();
+    await expect(createAccountButton).toHaveAttribute('href', '/action/register');
   });
- 
+
   test('check the Top Navigation and language selector', async ({ page }) => {
     // Locators are lazy, so one helper works before and after the language switch
     const menu = () => {
-      const topMenu = page.locator('ul.uk-navbar-nav.uk-visible\\@m');
+      const topMenu = page.getByRole('banner').getByRole('navigation').getByRole('list').first();
+      const items = topMenu.getByRole('listitem');
       return {
         topMenu,
         events: topMenu.locator('a[href*="/calendar"]'),
-        ratings: topMenu.locator('a[href*="/event_ratings.php"]'),
-        help: topMenu.locator('a[href*="/help"]'),
-        arabic: topMenu.locator('a[href*="lang=ar"]'),
-        english: topMenu.locator('a[href*="lang=en"]'),
+        ratings: topMenu.locator('a[href*="/event-ratings"]'),
+        // Help and the language switch are clickable list items now, not links.
+        help: items.nth(2),
+        arabic: items.filter({ hasText: /^عربى$/ }),
+        english: items.filter({ hasText: /^English$/ }),
       };
     };
  

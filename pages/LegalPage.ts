@@ -11,19 +11,21 @@ export class LegalPage extends BasePage {
     readonly languageButton: Locator;
     readonly pageHeading: Locator;
 
-    readonly privacyUrl = siteUrl('/legal/privacy/');
-    readonly cookiesUrl = siteUrl('/legal/cookies/');
-    readonly termsUrl = siteUrl('/legal/terms-participant/');
+    // The Next.js site redirects the old trailing-slash URLs (308) to these.
+    readonly privacyUrl = siteUrl('/legal/privacy');
+    readonly cookiesUrl = siteUrl('/legal/cookies');
+    readonly termsUrl = siteUrl('/legal/terms-participant');
 
     constructor(page: Page) {
         super(page);
 
-        this.wrapper = page.locator('#wrapper');
-        this.logo = page.locator('.logo a');
-        this.logoImage = page.locator('.logo a img');
-        this.languageForm = page.locator('#switch-language-form');
-        this.languageButton = page.locator('#switch-language-form .btn-switch');
-        this.pageHeading = page.locator('#wrapper h1');
+        // No #wrapper / #switch-language-form after the Next.js migration: located by ARIA roles.
+        this.wrapper = page.getByRole('main');
+        this.logo = this.wrapper.getByRole('link', { name: 'Premier Online Logo', exact: true });
+        this.logoImage = this.logo.getByRole('img');
+        this.languageButton = this.wrapper.getByRole('button', { name: /^(عربی|English)$/ });
+        this.languageForm = this.languageButton;
+        this.pageHeading = this.wrapper.getByRole('heading', { level: 1 });
     }
 
     // Open legal pages
@@ -44,16 +46,10 @@ export class LegalPage extends BasePage {
         await this.expectVisible(this.wrapper, 'Legal page wrapper');
         await this.expectVisible(this.logo, 'Premier Online logo');
         await this.expectVisible(this.logoImage, 'Logo image');
-        await this.expectAttached(this.languageForm, 'Language form');
         await this.expectVisible(this.languageButton, 'Language button');
         await this.expectVisible(this.pageHeading, 'Page heading');
 
-        await this.expectAttribute(
-            this.logo,
-            'href',
-            siteUrl(),
-            'Logo link'
-        );
+        await this.expectAttribute(this.logo, 'href', '/', 'Logo link');
     }
 
     // Check page-specific titles and headings
